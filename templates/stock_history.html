@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Stock Transaction History</h2>
+<div class="card card-kpi p-3">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Product</th>
+                    <th>Action</th>
+                    <th>Change</th>
+                    <th>Previous Qty</th>
+                    <th>New Qty</th>
+                    <th>Note</th>
+                    <th>Admin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td>{{ tx.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><strong>{{ tx.product_name }}</strong></td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if tx.action_type in ['ADD', 'INITIAL'] else 'bg-warning text-dark' }}">
+                            {{ tx.action_type }}
+                        </span>
+                    </td>
+                    <td>{{ '+' if tx.action_type in ['ADD', 'INITIAL'] else '-' }}{{ tx.quantity_changed }}</td>
+                    <td>{{ tx.previous_quantity }}</td>
+                    <td><strong>{{ tx.new_quantity }}</strong></td>
+                    <td>{{ tx.note }}</td>
+                    <td>{{ tx.performed_by }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

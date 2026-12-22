@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Inventory Dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-kpi p-3">
+            <div class="text-muted small">Total Products</div>
+            <h3 class="mb-0">{{ total_products }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi p-3">
+            <div class="text-muted small">Total Units in Stock</div>
+            <h3 class="mb-0">{{ total_units }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi p-3">
+            <div class="text-muted small">Total Inventory Value</div>
+            <h3 class="mb-0">${{ "%.2f"|format(total_value) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi p-3 border-start border-danger border-4">
+            <div class="text-muted small">Low Stock Alerts</div>
+            <h3 class="mb-0 text-danger">{{ low_stock_items|length }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card card-kpi p-3">
+            <h5 class="text-danger mb-3">Low Stock Alerts</h5>
+            {% if low_stock_items %}
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>SKU</th><th>Product</th><th>Qty</th><th>Min</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock_items %}
+                    <tr>
+                        <td>{{ item.sku }}</td>
+                        <td>{{ item.name }}</td>
+                        <td><span class="badge bg-danger">{{ item.quantity }}</span></td>
+                        <td>{{ item.min_stock }}</td>
+                        <td><a href="{{ url_for('products') }}" class="btn btn-sm btn-outline-primary">Restock</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-success mb-0">All products are above minimum stock levels.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card card-kpi p-3">
+            <h5 class="mb-3">Recent Stock Transactions</h5>
+            {% if recent_transactions %}
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Product</th><th>Type</th><th>Change</th><th>New Qty</th></tr>
+                </thead>
+                <tbody>
+                    {% for tx in recent_transactions %}
+                    <tr>
+                        <td>{{ tx.product_name }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-success' if tx.action_type in ['ADD', 'INITIAL'] else 'bg-warning text-dark' }}">
+                                {{ tx.action_type }}
+                            </span>
+                        </td>
+                        <td>{{ '+' if tx.action_type in ['ADD', 'INITIAL'] else '-' }}{{ tx.quantity_changed }}</td>
+                        <td>{{ tx.new_quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted mb-0">No stock transactions recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
